@@ -1,0 +1,478 @@
+<Window x:Class="MklinkGui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Folder Linker — mklink"
+        Width="780"
+        Height="820"
+        MinWidth="680"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgPrimary}"
+        Foreground="{StaticResource TextPrimary}"
+        FontFamily="Segoe UI Variable, Segoe UI, sans-serif">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0">
+        <StackPanel Margin="26,22,26,26">
+            <!-- Header -->
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="34"
+                                Height="34"
+                                CornerRadius="8"
+                                Background="#13233A"
+                                BorderBrush="#2F81F7"
+                                BorderThickness="1"
+                                Margin="0,0,12,0">
+                            <TextBlock Text="⇄"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="#58A6FF"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Folder Linker"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimary}"/>
+                            <TextBlock Text="Relocate folders &amp; create Windows mklink junctions or symbolic links"
+                                       FontSize="12.5"
+                                       Foreground="{StaticResource TextSecondary}"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <Border x:Name="AdminBadge"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Background="#161B22"
+                        BorderBrush="{StaticResource BorderSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="12,5">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="AdminDot"
+                                 Width="7"
+                                 Height="7"
+                                 Fill="{StaticResource TextMuted}"
+                                 Margin="0,0,7,0"/>
+                        <TextBlock x:Name="AdminBadgeText"
+                                   Text="Standard User"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondary}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Card 0: Operation Mode -->
+            <Border Background="{StaticResource BgCard}"
+                    BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="18"
+                    Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="OPERATION MODE"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextMuted}"
+                               Margin="0,0,0,10"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <RadioButton x:Name="MoveAndLinkRadio"
+                                     Grid.Column="0"
+                                     GroupName="OperationModeGroup"
+                                     Style="{StaticResource OptionCardRadio}"
+                                     IsChecked="True"
+                                     Checked="Mode_Changed">
+                            <StackPanel>
+                                <TextBlock Text="Move &amp; Link"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimary}"/>
+                                <TextBlock Text="Moves contents to destination and leaves a link in place of the source folder."
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="LinkOnlyRadio"
+                                     Grid.Column="2"
+                                     GroupName="OperationModeGroup"
+                                     Style="{StaticResource OptionCardRadio}"
+                                     Checked="Mode_Changed">
+                            <StackPanel>
+                                <TextBlock Text="Link Only"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimary}"/>
+                                <TextBlock Text="Keeps source files where they are and creates a link inside the destination."
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Card 1: Folder Selection -->
+            <Border x:Name="InputsCard"
+                    Background="{StaticResource BgCard}"
+                    BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="18"
+                    Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="FOLDERS"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextMuted}"
+                               Margin="0,0,0,12"/>
+
+                    <!-- Step 1 -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="20" Height="20" CornerRadius="10" Background="#13233A" Margin="0,0,8,0">
+                            <TextBlock Text="1" FontSize="11" FontWeight="Bold" Foreground="#58A6FF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock x:Name="SourceTitleText"
+                                   Text="Source folder to move &amp; replace with a link"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="SourceSubtitleText"
+                               Text="Its contents will be moved to the destination, and a link will be created here in its place. Drag and drop supported."
+                               FontSize="12"
+                               Foreground="{StaticResource TextSecondary}"
+                               Margin="28,3,0,8"/>
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="SourceFolderBox"
+                                 Grid.Column="0"
+                                 Style="{StaticResource ModernTextBox}"
+                                 AllowDrop="True"
+                                 PreviewDragOver="FolderBox_PreviewDragOver"
+                                 Drop="SourceFolderBox_Drop"
+                                 TextChanged="Input_Changed"/>
+                        <Button Grid.Column="2"
+                                Content="Browse..."
+                                Style="{StaticResource SecondaryButton}"
+                                Click="BrowseSource_Click"/>
+                    </Grid>
+
+                    <!-- Step 2 -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="20" Height="20" CornerRadius="10" Background="#13233A" Margin="0,0,8,0">
+                            <TextBlock Text="2" FontSize="11" FontWeight="Bold" Foreground="#58A6FF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock x:Name="DestTitleText"
+                                   Text="Destination parent folder (New home)"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="DestSubtitleText"
+                               Text="Choose the parent folder where the moved folder will live (e.g. D:\Games)."
+                               FontSize="12"
+                               Foreground="{StaticResource TextSecondary}"
+                               Margin="28,3,0,8"/>
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="DestinationFolderBox"
+                                 Grid.Column="0"
+                                 Style="{StaticResource ModernTextBox}"
+                                 AllowDrop="True"
+                                 PreviewDragOver="FolderBox_PreviewDragOver"
+                                 Drop="DestinationFolderBox_Drop"
+                                 TextChanged="Input_Changed"/>
+                        <Button Grid.Column="2"
+                                Content="Browse..."
+                                Style="{StaticResource SecondaryButton}"
+                                Click="BrowseDestination_Click"/>
+                    </Grid>
+
+                    <!-- Step 3 -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="20" Height="20" CornerRadius="10" Background="#13233A" Margin="0,0,8,0">
+                            <TextBlock Text="3" FontSize="11" FontWeight="Bold" Foreground="#58A6FF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock x:Name="FolderNameTitleText"
+                                   Text="Folder name at destination"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}"/>
+                    </StackPanel>
+                    <TextBlock Text="Auto-filled from the source folder name. Rename it if you want a different name at the destination."
+                               FontSize="12"
+                               Foreground="{StaticResource TextSecondary}"
+                               Margin="28,3,0,8"/>
+                    <TextBox x:Name="LinkNameBox"
+                             Style="{StaticResource ModernTextBox}"
+                             TextChanged="LinkNameBox_TextChanged"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Card 2: Link Type, Preview & Actions -->
+            <Border Background="{StaticResource BgCard}"
+                    BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="18"
+                    Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="LINK TYPE"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextMuted}"
+                               Margin="0,0,0,10"/>
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <RadioButton x:Name="JunctionRadio"
+                                     Grid.Column="0"
+                                     GroupName="LinkTypeGroup"
+                                     Style="{StaticResource OptionCardRadio}"
+                                     IsChecked="True"
+                                     Checked="LinkType_Changed">
+                            <StackPanel>
+                                <TextBlock Text="Directory Junction (/J)"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimary}"/>
+                                <TextBlock Text="Best for local drives. No Administrator needed."
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="SymlinkRadio"
+                                     Grid.Column="2"
+                                     GroupName="LinkTypeGroup"
+                                     Style="{StaticResource OptionCardRadio}"
+                                     Checked="LinkType_Changed">
+                            <StackPanel>
+                                <TextBlock Text="Symbolic Link (/D)"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimary}"/>
+                                <TextBlock Text="Supports network paths. May require Admin."
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="MKLINK COMMAND PREVIEW"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextMuted}"
+                                   VerticalAlignment="Center"/>
+                        <Button x:Name="CopyCommandButton"
+                                Grid.Column="1"
+                                Content="Copy"
+                                Style="{StaticResource SecondaryButton}"
+                                Padding="12,4"
+                                FontSize="12"
+                                Click="CopyCommand_Click"/>
+                    </Grid>
+
+                    <Border Background="{StaticResource BgInput}"
+                            BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10"
+                            Margin="0,0,0,12">
+                        <TextBox x:Name="CommandPreviewBox"
+                                 IsReadOnly="True"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 Foreground="#58A6FF"
+                                 FontFamily="Cascadia Mono, Consolas, monospace"
+                                 FontSize="12.5"
+                                 TextWrapping="Wrap"/>
+                    </Border>
+
+                    <TextBlock x:Name="ValidationText"
+                               FontSize="12.5"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,14"
+                               Foreground="{StaticResource WarnAmber}"/>
+
+                    <!-- Progress Bar (visible during Move & Link) -->
+                    <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,0,0,14">
+                        <TextBlock x:Name="ProgressLabel"
+                                   Text="Preparing..."
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextSecondary}"
+                                   Margin="0,0,0,6"/>
+                        <ProgressBar x:Name="MoveProgressBar"
+                                     Style="{StaticResource ModernProgressBar}"
+                                     Minimum="0"
+                                     Maximum="100"/>
+                    </StackPanel>
+
+                    <WrapPanel Orientation="Horizontal">
+                        <Button x:Name="CreateLinkButton"
+                                Content="Move &amp; Create Link"
+                                Style="{StaticResource PrimaryButton}"
+                                Click="CreateLink_Click"
+                                Margin="0,0,10,0"/>
+
+                        <Button x:Name="CreateAdminButton"
+                                Content="Move &amp; Link as Admin"
+                                Style="{StaticResource SecondaryButton}"
+                                Padding="14,10"
+                                Click="CreateAsAdmin_Click"
+                                Visibility="Collapsed"
+                                Margin="0,0,10,0"/>
+
+                        <Button x:Name="CancelButton"
+                                Content="Cancel"
+                                Style="{StaticResource DangerButton}"
+                                Padding="14,10"
+                                FontSize="13"
+                                Click="Cancel_Click"
+                                Visibility="Collapsed"
+                                Margin="0,0,10,0"/>
+
+                        <Button x:Name="OpenDestButton"
+                                Content="Open Destination"
+                                Style="{StaticResource SecondaryButton}"
+                                Padding="14,10"
+                                Click="OpenDestination_Click"
+                                IsEnabled="False"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Card 3: Status & Session History -->
+            <Border Background="{StaticResource BgCard}"
+                    BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="18">
+                <StackPanel>
+                    <TextBlock Text="STATUS"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextMuted}"
+                               Margin="0,0,0,8"/>
+
+                    <Border x:Name="StatusBanner"
+                            Background="{StaticResource BgInput}"
+                            BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10"
+                            Margin="0,0,0,16">
+                        <TextBlock x:Name="StatusText"
+                                   Text="Select a source folder and destination folder to begin."
+                                   FontSize="12.5"
+                                   TextWrapping="Wrap"
+                                   Foreground="{StaticResource TextSecondary}"/>
+                    </Border>
+
+                    <TextBlock Text="CREATED LINKS (THIS SESSION)"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextMuted}"
+                               Margin="0,0,0,8"/>
+
+                    <TextBlock x:Name="EmptyHistoryText"
+                               Text="No links created yet."
+                               FontSize="12"
+                               Foreground="{StaticResource TextMuted}"/>
+
+                    <ItemsControl x:Name="HistoryList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource BgInput}"
+                                        BorderBrush="{StaticResource BorderSubtle}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="12,9"
+                                        Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding LinkPath}"
+                                                       FontSize="12.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TextPrimary}"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding TargetSummary}"
+                                                       FontSize="11.5"
+                                                       Foreground="{StaticResource TextSecondary}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="Open Home"
+                                                    Style="{StaticResource SecondaryButton}"
+                                                    Padding="10,5"
+                                                    FontSize="12"
+                                                    Margin="0,0,6,0"
+                                                    Tag="{Binding TargetPath}"
+                                                    Click="OpenHistoryItem_Click"/>
+                                            <Button Content="Unlink"
+                                                    Style="{StaticResource DangerButton}"
+                                                    Tag="{Binding}"
+                                                    Click="UnlinkHistoryItem_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Window>
